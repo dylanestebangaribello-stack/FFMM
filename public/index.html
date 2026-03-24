@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FFMM - Fuerzas Militares de Colombia Roleplay</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Navegación -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="nav-brand">
+        <img class="escudo-ffmm" src="Escudo_Fuerzas_Militares_de_Colombia.svg.png" alt="Escudo Fuerzas Militares de Colombia">
+        <h1>FFMM</h1>
+      </div>
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="#" onclick="mostrarSeccion('inicio')">Inicio</a></li>
+        <li><a href="#" onclick="mostrarSeccion('divisiones')">Divisiones</a></li>
+        <li><a href="#" onclick="mostrarSeccion('mandos')">Altos Mandos</a></li>
+        <li id="loginBtn"><a href="#" onclick="mostrarSeccion('login')">Ingresar</a></li>
+        <li id="menuUsuario" style="display: none;">
+          <button class="btn-usuario" onclick="abrirMenuUsuario()">
+            <span id="nombreUsuario"></span> ▼
+          </button>
+          <div class="dropdown" id="dropdownMenu">
+            <a href="#" onclick="mostrarSeccion('perfil')">Mi Perfil</a>
+            <a href="#" onclick="mostrarSeccion('aplicaciones')">Mis Aplicaciones</a>
+            <a href="#" onclick="logout()">Cerrar Sesión</a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Contenedor Principal -->
+  <div class="container">
+    <!-- Sección Inicio -->
+    <section id="inicio" class="seccion activa">
+      <div class="stat-card">
+        <h2>Bienvenido a las Fuerzas Militares de Colombia</h2>
+        <p>¿Estás listo para servir a tu nación? Únete a una de nuestras divisiones elite.</p>
+        <button class="btn-principal" onclick="mostrarSeccion('aplicaciones')">Solicitar Entrada</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <h3>4</h3>
+          <p>Divisiones</p>
+        </div>
+        <div class="stat-card">
+          <h3 id="totalMiembros">0</h3>
+          <p>Miembros Activos</p>
+        </div>
+        <div class="stat-card">
+          <h3 id="solicitudesPendientes">0</h3>
+          <p>Solicitudes</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección Divisiones -->
+    <section id="divisiones" class="seccion">
+      <h2 class="seccion-titulo">Divisiones</h2>
+      <p class="seccion-subtitulo">Selecciona una rama y descubre sus mandos</p>
+      <div class="divisiones-grid">
+        <div class="division-card">
+          <div class="division-header">
+            <img class="division-logo" src="logo_ejE-removebg-preview.png" alt="Ejército">
+            <h3>Ejército</h3>
+          </div>
+          <p>La rama terrestre encargada de la defensa y seguridad en tierra.</p>
+          <p class="descripcion">Especialistas en operaciones terrestres, combate en diferentes terrenos y defensa del territorio nacional.</p>
+        </div>
+        <div class="division-card">
+          <div class="division-header">
+            <img class="division-logo" src="Escudo_Armada_Nacional_de_Colombia.svg.png" alt="Armada">
+            <h3>Armada</h3>
+          </div>
+          <p>La rama naval protectora de nuestras aguas.</p>
+          <p class="descripcion">Expertos en operaciones marítimas, patrullaje costero y defensa de nuestros océanos.</p>
+        </div>
+        <div class="division-card">
+          <div class="division-header">
+            <img class="division-logo" src="Escudo_Fuerza_Aerea_Colombiana.svg.png" alt="Fuerza Aérea">
+            <h3>Fuerza Aérea</h3>
+          </div>
+          <p>Dominio del espacio aéreo y operaciones desde el cielo.</p>
+          <p class="descripcion">Pilotos y especialistas en aviación, defensa aérea y operaciones estratégicas elevadas.</p>
+        </div>
+        <div class="division-card">
+          <div class="division-header">
+            <img class="division-logo" src="Escudo_Policía_Nacional_de_Colombia-removebg-preview.png" alt="Policía">
+            <h3>Policía</h3>
+          </div>
+          <p>Mantenimiento del orden y la seguridad ciudadana.</p>
+          <p class="descripcion">Protectores del orden público, seguridad en ciudades y respuesta rápida ante emergencias.</p>
+        </div>
+      </div>
+
+      <div class="noticias">
+        <h3>Noticias de Divisiones</h3>
+        <div class="noticias-filtro">
+          <button class="filter-btn active" data-division="Todos" onclick="filtrarNoticias('Todos')">Todas</button>
+          <button class="filter-btn" data-division="Ejército" onclick="filtrarNoticias('Ejército')">Ejército</button>
+          <button class="filter-btn" data-division="Armada" onclick="filtrarNoticias('Armada')">Armada</button>
+          <button class="filter-btn" data-division="Fuerza Aérea" onclick="filtrarNoticias('Fuerza Aérea')">Fuerza Aérea</button>
+          <button class="filter-btn" data-division="Policía" onclick="filtrarNoticias('Policía')">Policía</button>
+        </div>
+        <div id="noticiasList" class="noticias-list">
+          <p class="cargando">Cargando noticias...</p>
+        </div>
+        <div id="noticiaFormContainer" class="noticia-form-container" style="display: none;">
+          <h4>Publicar noticia</h4>
+          <form id="noticiaForm" onsubmit="crearNoticia(event)">
+            <label>División</label>
+            <p class="selector-help">Selecciona una división</p>
+            <div class="division-selector" id="divisionSelector">
+              <button type="button" class="division-option" data-division="Ejército" aria-label="Seleccionar Ejército">
+                <img src="logo_ejE-removebg-preview.png" alt="Ejército">
+                <span>Ejército</span>
+              </button>
+              <button type="button" class="division-option" data-division="Armada" aria-label="Seleccionar Armada">
+                <img src="Escudo_Armada_Nacional_de_Colombia.svg.png" alt="Armada">
+                <span>Armada</span>
+              </button>
+              <button type="button" class="division-option" data-division="Fuerza Aérea" aria-label="Seleccionar Fuerza Aérea">
+                <img src="Escudo_Fuerza_Aerea_Colombiana.svg.png" alt="Fuerza Aérea">
+                <span>Fuerza Aérea</span>
+              </button>
+              <button type="button" class="division-option" data-division="Policía" aria-label="Seleccionar Policía">
+                <img src="Escudo_Policía_Nacional_de_Colombia-removebg-preview.png" alt="Policía">
+                <span>Policía</span>
+              </button>
+            </div>
+            <input type="hidden" id="noticiaDivision" name="division">
+
+            <label for="noticiaTitulo">Título</label>
+            <input type="text" id="noticiaTitulo" placeholder="Título de la noticia" required>
+
+            <label for="noticiaContenido">Contenido</label>
+            <textarea id="noticiaContenido" rows="4" placeholder="Escribe el contenido..." required></textarea>
+
+            <button type="submit" class="btn-principal">Publicar</button>
+          </form>
+          <div id="noticiaError" class="error-message"></div>
+          <div id="noticiaExito" class="success-message"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección Altos Mandos -->
+    <section id="mandos" class="seccion">
+      <h2>Altos Mandos</h2>
+      <div class="mandos-grid" id="mandosGrid">
+        <!-- EJÉRCITO -->
+        <div class="mando-card">
+          <div class="mando-header">
+            <img class="division-logo" src="logo_ejE-removebg-preview.png" alt="FFMM">
+            <h3>Ejército</h3>
+          </div>
+          <div class="mando-info">
+            <p><strong>OF-9:</strong> <span>Brayan</span></p>
+            <p><strong>OF-8:</strong> <span class="vacante">Vacante</span></p>
+            <p><strong>OF-7:</strong> <span class="vacante">Vacante</span></p>
+          </div>
+        </div>
+
+        <!-- FUERZA AÉREA -->
+        <div class="mando-card">
+          <div class="mando-header">
+            <img class="division-logo" src="Escudo_Fuerza_Aerea_Colombiana.svg.png" alt="Fuerza Aérea">
+            <h3>Fuerza Aérea</h3>
+          </div>
+          <div class="mando-info">
+            <p><strong>OF-9:</strong> <span>jhoan</span></p>
+            <p><strong>OF-8:</strong> <span>key</span></p>
+            <p><strong>OF-7:</strong> <span class="vacante">Vacante</span></p>
+          </div>
+        </div>
+
+        <!-- ARMADA -->
+        <div class="mando-card">
+          <div class="mando-header">
+            <img class="division-logo" src="Escudo_Armada_Nacional_de_Colombia.svg.png" alt="Armada">
+            <h3>Armada</h3>
+          </div>
+          <div class="mando-info">
+            <p><strong>OF-9:</strong> <span class="vacante">Vacante</span></p>
+            <p><strong>OF-8:</strong> <span class="vacante">Vacante</span></p>
+            <p><strong>OF-7:</strong> <span class="vacante">Vacante</span></p>
+          </div>
+        </div>
+
+        <!-- POLICÍA -->
+        <div class="mando-card">
+          <div class="mando-header">
+            <img class="division-logo" src="Escudo_Policía_Nacional_de_Colombia-removebg-preview.png" alt="Policía">
+            <h3>Policía</h3>
+          </div>
+          <div class="mando-info">
+            <p><strong>OF-9:</strong> <span>Andrey</span></p>
+            <p><strong>OF-8:</strong> <span>Owen</span></p>
+            <p><strong>OF-7:</strong> <span class="vacante">Vacante</span></p>
+          </div>
+        </div>
+
+        <!-- ALTOS MANDOS ADICIONALES -->
+        <div class="mando-card">
+          <div class="mando-header">
+            <img class="division-logo" src="Escudo_Fuerzas_Militares_de_Colombia.svg.png" alt="FFMM">
+            <h3>Altos Mandos FFMM</h3>
+          </div>
+          <div class="mando-info">
+            <p><strong>CEJ:</strong> <span>Clay</span></p>
+            <p><strong>SCeJ:</strong> <span>Gary</span></p>
+            <p><strong>MD:</strong> <span>Canelo</span></p>
+            <p><strong>CGFM:</strong> <span>aguaenpolvo</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección Login -->
+    <section id="login" class="seccion">
+      <div class="form-container">
+        <div class="form-card">
+          <h2>Ingresar</h2>
+          <form id="loginForm" onsubmit="login(event)">
+            <input type="email" id="loginEmail" placeholder="Correo electrónico" required>
+            <input type="password" id="loginPassword" placeholder="Contraseña" required>
+            <button type="submit" class="btn-principal">Ingresar</button>
+          </form>
+          <p class="form-link">¿No tienes cuenta? <a href="#" onclick="mostrarSeccion('registro')">Regístrate aquí</a></p>
+          <div id="loginError" class="error-message"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección Registro -->
+    <section id="registro" class="seccion">
+      <div class="form-container">
+        <div class="form-card">
+          <h2>Crear Cuenta</h2>
+          <form id="registroForm" onsubmit="registro(event)">
+            <input type="text" id="regNombre" placeholder="Nombre" required>
+            <input type="text" id="regApellido" placeholder="Apellido" required>
+            <input type="text" id="regUsuarioRoblox" placeholder="Usuario de Roblox" required>
+            <input type="email" id="regEmail" placeholder="Correo electrónico" required>
+            <input type="password" id="regPassword" placeholder="Contraseña (min. 6 caracteres)" required minlength="6">
+            <button type="submit" class="btn-principal">Registrarse</button>
+          </form>
+          <p class="form-link">¿Ya tienes cuenta? <a href="#" onclick="mostrarSeccion('login')">Inicia sesión aquí</a></p>
+          <div id="registroError" class="error-message"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección Aplicaciones -->
+    <section id="aplicaciones" class="seccion">
+      <h2>Solicitud de Ingreso</h2>
+      <div id="estadoAplicacion"></div>
+      <div class="form-container">
+        <div class="form-card">
+          <h3>Completa el formulario para unirte a una división</h3>
+          <form id="aplicacionForm" onsubmit="enviarAplicacion(event)">
+            <label for="division">Selecciona tu División:</label>
+            <select id="division" required>
+              <option value="">-- Selecciona una división --</option>
+              <option value="Ejército">🪖 Ejército</option>
+              <option value="Armada">⚓ Armada</option>
+              <option value="Fuerza Aérea">✈️ Fuerza Aérea</option>
+              <option value="Policía">🚔 Policía</option>
+            </select>
+
+            <label for="usuarioDiscord">Usuario de Discord:</label>
+            <input type="text" id="usuarioDiscord" placeholder="Tu nombre de Discord" required>
+
+            <label for="edad">Edad:</label>
+            <input type="number" id="edad" min="13" max="100" required>
+
+            <label for="motivacion">¿Por qué deseas unirte a esta división?</label>
+            <textarea id="motivacion" rows="4" required placeholder="Cuéntanos tu motivación..."></textarea>
+
+            <label for="experiencia">¿Tienes experiencia en roleplay o en esta división?</label>
+            <textarea id="experiencia" rows="4" required placeholder="Comparte tu experiencia..."></textarea>
+
+            <button type="submit" class="btn-principal">Enviar Solicitud</button>
+          </form>
+          <div id="aplicacionError" class="error-message"></div>
+          <div id="aplicacionExito" class="success-message"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección Perfil -->
+    <section id="perfil" class="seccion">
+      <h2>Mi Perfil</h2>
+      <div class="perfil-container">
+        <div class="perfil-card">
+          <h3 id="perfilNombre"></h3>
+          <div class="perfil-info">
+            <p><strong>Usuario Roblox:</strong> <span id="perfilRoblox"></span></p>
+            <p><strong>Email:</strong> <span id="perfilEmail"></span></p>
+            <p><strong>División:</strong> <span id="perfilDivision">-</span></p>
+            <p><strong>Rango:</strong> <span id="perfilRango">-</span></p>
+            <p><strong>Estado:</strong> <span id="perfilEstado"></span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección Mis Aplicaciones -->
+    <section id="aplicaciones-historial" class="seccion">
+      <h2>Mis Aplicaciones</h2>
+      <div id="aplicacionesHistorial">
+        <p class="cargando">Cargando aplicaciones...</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>&copy; 2026 Fuerzas Militares de Colombia - Roleplay. Todos los derechos reservados.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
